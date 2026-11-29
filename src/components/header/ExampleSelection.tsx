@@ -4,6 +4,7 @@ import Dropdown from "../common/Dropdown";
 import textxExamples, { TextxExample, getTextxExampleCode } from "../../utils/textxExamples";
 import { useEditorsContext } from "../../context/editorContext";
 import Spinner from "../common/Spinner";
+import { isModified, markPristine } from "../../utils/pristineContent";
 
 /** An example to load, or BLANK to empty both editors. */
 const BLANK = 'blank' as const;
@@ -15,22 +16,29 @@ export default function ExampleSelection() {
 
     const { grammarEditor, modelEditor } = useEditorsContext()
 
+    // Only the user's own changes are worth a confirmation; untouched examples can be browsed freely.
+    const pick = (next: Choice) => {
+        if (isModified(grammarEditor, modelEditor)) setChoice(next);
+        else load(next);
+    };
+
     // Replacing the content is an ordinary edit: it is saved and clears ?example= from the URL.
-    const confirm = async () => {
-        if (!choice) return;
-        if (choice === BLANK) {
+    const load = async (next: Choice) => {
+        if (next === BLANK) {
             grammarEditor?.setValue('');
             modelEditor?.setValue('');
+            markPristine(grammarEditor, modelEditor);
             return;
         }
         setIsLoading(true);
         try {
-            const example = await getTextxExampleCode(choice);
+            const example = await getTextxExampleCode(next);
             grammarEditor?.setValue(example.grammar);
             modelEditor?.setValue(example.model);
+            markPristine(grammarEditor, modelEditor);
         } catch (error) {
             console.error(error);
-            window.alert(`Could not load the ${choice.name} example. Check your connection and try again.`);
+            window.alert(`Could not load the ${next.name} example. Check your connection and try again.`);
         } finally {
             setIsLoading(false);
         }
@@ -46,10 +54,10 @@ export default function ExampleSelection() {
                     </div>
                 )}
                 items={[
-                    { label: 'Start from scratch', action: () => setChoice(BLANK) },
+                    { label: 'Start from scratch', action: () => pick(BLANK) },
                     ...textxExamples.map((example) => ({
                         label: example.name,
-                        action: () => setChoice(example),
+                        action: () => pick(example),
                     })),
                 ]}
             />
@@ -60,7 +68,7 @@ export default function ExampleSelection() {
                     ? "Both editors will be emptied and your current grammar and model will be lost. Continue?"
                     : "You will lose all the changes you made. Are you sure you want to load the example?"}
                 onCancel={() => setChoice(undefined)}
-                onConfirm={confirm}
+                onConfirm={() => choice && load(choice)}
             />
         </div>
     );
