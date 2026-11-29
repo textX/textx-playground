@@ -10,7 +10,7 @@ export default function ThemeToggler() {
 
   useEffect(() => {
     if (modelEditor && grammarEditor) {
-      setEditorsTheme(currentTheme() === 'dark' ? 'vs-dark' : 'vs');
+      setEditorsTheme(currentTheme());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- setEditorsTheme is recreated every render
   }, [modelEditor, grammarEditor]);
@@ -20,7 +20,7 @@ export default function ThemeToggler() {
     setTheme(newTheme);
     document.documentElement.classList.toggle('dark', newTheme === 'dark');
     saveTheme(newTheme);
-    setEditorsTheme(newTheme === 'dark' ? 'vs-dark' : 'vs');
+    setEditorsTheme(newTheme);
   }
 
   return (

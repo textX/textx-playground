@@ -16,14 +16,44 @@ self.MonacoEnvironment = {
 };
 
 export const initEditorServices = async () => {
-  return initServices({
+  await initServices({
     userServices: {
       enableFilesService: true,
       enableModelService: true,
       enableLanguagesService: true,
     },
   });
+  // Only after initServices: touching Monaco's theme service earlier initializes the services itself.
+  defineEditorThemes();
 }
+
+const defineEditorThemes = () => {
+  // Monaco's built-in themes with the page's backgrounds (white / Tailwind gray-900),
+  // so the editors blend into the header and bars instead of showing VS Code's #1e1e1e.
+  editor.defineTheme('textx-light', {
+    base: 'vs',
+    inherit: true,
+    rules: [],
+    colors: {
+      'editor.background': '#ffffff',
+    },
+  });
+  editor.defineTheme('textx-dark', {
+    base: 'vs-dark',
+    inherit: true,
+    rules: [],
+    colors: {
+      'editor.background': '#111827',
+      'editor.lineHighlightBackground': '#1f2937',
+      'editor.lineHighlightBorder': '#1f2937',
+      'editorLineNumber.foreground': '#4b5563',
+      'editorLineNumber.activeForeground': '#9ca3af',
+      'editorWidget.background': '#1f2937',
+      'editorSuggestWidget.background': '#1f2937',
+      'editorHoverWidget.background': '#1f2937',
+    },
+  });
+};
 
 export const setupTextXLanguageClient = async (): Promise<{ worker: Worker, startedCallback: () => void }> => {
   const worker = new Worker(new URL('../textxWorker.ts', import.meta.url), {
@@ -103,6 +133,8 @@ export const createEditor = (config: {
       enabled: true
     },
     automaticLayout: true,
+    minimap: { enabled: false },
+    scrollBeyondLastLine: false,
   });
 
   // Vite deduplicates Monaco at runtime; vscode ships a second copy of its types.
