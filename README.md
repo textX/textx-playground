@@ -31,6 +31,8 @@ What the editors show when the playground opens (`src/utils/playgroundContent.ts
 
 Opening a share link or `?example=` does not overwrite your saved work. Saving starts with the first change, and at that point the query string is removed from the address bar so that a reload keeps your edits. **Examples → Start from scratch** empties both editors; two empty editors are not restored, so the next visit starts from the Robot example again.
 
+Picking another example (or Start from scratch) asks for confirmation only when the editors hold your own changes, so untouched examples can be browsed freely (`src/utils/pristineContent.ts`). Editing something and changing it back counts as untouched. Restored work keeps track of whether it had been edited, so an example you only looked at does not ask after a reload either. If you arrive through a share link or `?example=` while edited work from an earlier visit is saved, browsing examples leaves that work alone until you edit something.
+
 Basic syntax highlighting is implemented. Grammar and model keywords and comments are highlighted.
 
 Code suggestions appear while typing, or explicitly with **Ctrl+Space**. The grammar

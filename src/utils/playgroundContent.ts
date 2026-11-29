@@ -12,30 +12,38 @@ import { DEFAULT_EXAMPLE_SLUG, TextxExample, findExample, isBundledExample } fro
 // A share link or ?example= does not overwrite saved work just by being opened:
 // saving starts with the first change in the editors. At that point the query string
 // is dropped from the URL, so reloading keeps the edited content instead of the link.
+//
+// Saved content also records whether it differed from what was loaded (see pristineContent.ts),
+// so an example that was only looked at does not ask for confirmation after a reload.
 
 export type PlaygroundContent = { grammar: string; model: string };
 
+/** modified: the user changed it after loading, so replacing it needs a confirmation. */
+export type SavedContent = PlaygroundContent & { modified: boolean };
+
 export type InitialContent =
-    | (PlaygroundContent & { source: 'share' | 'saved' | 'example' })
+    | (PlaygroundContent & { source: 'share' | 'example' })
+    | (SavedContent & { source: 'saved' })
     /** An example that has to be fetched first; the editors start empty. */
-    | { source: 'remote-example'; example: TextxExample; fallback: PlaygroundContent };
+    | { source: 'remote-example'; example: TextxExample; fallback: SavedContent };
 
 const STORAGE_KEY = 'textx-playground:content';
 
-export function loadSaved(): PlaygroundContent | null {
+export function loadSaved(): SavedContent | null {
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return null;
-        const { grammar, model } = JSON.parse(raw);
+        const { grammar, model, modified } = JSON.parse(raw);
         if (typeof grammar !== 'string' || typeof model !== 'string') return null;
         // Two empty editors are nothing worth restoring: show the default example instead.
-        return grammar.trim() || model.trim() ? { grammar, model } : null;
+        // Records saved before "modified" existed are treated as the user's work, to be safe.
+        return grammar.trim() || model.trim() ? { grammar, model, modified: modified !== false } : null;
     } catch {
         return null;
     }
 }
 
-export function saveContent(content: PlaygroundContent) {
+export function saveContent(content: SavedContent) {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...content, savedAt: new Date().toISOString() }));
     } catch {
@@ -43,9 +51,9 @@ export function saveContent(content: PlaygroundContent) {
     }
 }
 
-function defaultContent(): PlaygroundContent {
+function defaultContent(): SavedContent {
     const example = findExample(DEFAULT_EXAMPLE_SLUG)!;
-    return { grammar: example.grammar, model: example.model };
+    return { grammar: example.grammar, model: example.model, modified: false };
 }
 
 export function getInitialContent(search = window.location.search): InitialContent {
