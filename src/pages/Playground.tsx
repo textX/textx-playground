@@ -1,5 +1,6 @@
-import LZString from 'lz-string';
 import { useCallback, useEffect, useState } from "react";
+import { getInitialContent } from '../utils/playgroundContent';
+import { usePlaygroundContent } from './usePlaygroundContent';
 import Spinner from "../components/common/Spinner";
 import Editor from "../components/editor/Editor";
 import EditorStatusBar from "../components/editor/EditorStatusBar";
@@ -28,9 +29,11 @@ function Playground() {
 
     const { textxWorkerRef } = useTextxWorkerContext();
 
-    const searchParams = new URLSearchParams(window.location.search);
-    const grammarParam = searchParams.get('grammar');
-    const modelParam = searchParams.get('model');
+    // Share link, ?example=, saved work or the default example (see utils/playgroundContent.ts).
+    const [initialContent] = useState(getInitialContent);
+    usePlaygroundContent(initialContent, grammarEditor, modelEditor);
+    const grammarCode = initialContent.source === 'remote-example' ? '' : initialContent.grammar;
+    const modelCode = initialContent.source === 'remote-example' ? '' : initialContent.model;
 
     useEffect(() => {
         initEditors();
@@ -139,8 +142,6 @@ function Playground() {
         }
     }, [grammarStatus, modelStatus, modelEditor, grammarEditor, textXInitialized]);
 
-    const grammarCode = grammarParam ? LZString.decompressFromEncodedURIComponent(grammarParam) : '';
-    const modelCode = modelParam ? LZString.decompressFromEncodedURIComponent(modelParam) : '';
 
     return (
         // Side by side from md up, stacked on narrow screens.

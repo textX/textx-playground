@@ -22,6 +22,15 @@ The header contains textX logo, toggler between light and dark theme, and links 
 
 Grammar and model content can be shared via link by clicking the share icon in the top right corner. Their content is shortened using LZ compression and embedded into the URL link as a query parameter. When this link is opened, the editors' content is restored from the query parameter.
 
+What the editors show when the playground opens (`src/utils/playgroundContent.ts`):
+
+1. a share link: `?grammar=…&model=…`
+2. a named example: `?example=<slug>`, where the slug is the example name in lowercase with dashes, e.g. `?example=robot`, `?example=state-machine`, `?example=hello-world`. Unknown names are ignored.
+3. your last work, which is saved in the browser (`localStorage`) while you type
+4. the Robot example
+
+Opening a share link or `?example=` does not overwrite your saved work. Saving starts with the first change, and at that point the query string is removed from the address bar so that a reload keeps your edits. **Examples → Start from scratch** empties both editors; two empty editors are not restored, so the next visit starts from the Robot example again.
+
 Basic syntax highlighting is implemented. Grammar and model keywords and comments are highlighted.
 
 Code suggestions appear while typing, or explicitly with **Ctrl+Space**. The grammar
