@@ -1,5 +1,8 @@
 # Build the playground and deploy it to Cloudflare (https://play.textx.org).
-# Pull requests only build; deploys happen on push to main or manual dispatch.
+# Deploys happen on push to main or manual dispatch. Pull requests from this repository
+# upload a preview version (never deployed to play.textx.org) at a stable
+# pr-<number> alias URL and comment the link on the PR. Fork PRs only build,
+# since GitHub does not give them the Cloudflare secrets.
 name: Deploy to Cloudflare
 
 on:
@@ -15,9 +18,19 @@ concurrency:
   group: cloudflare-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # Without a pinned version the action installs its default Wrangler 3.x, which
+  # does not read wrangler.jsonc and fails with "Missing entry-point".
+  WRANGLER_VERSION: '4.167.0'
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # preview link comment
+    env:
+      PREVIEW: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -38,7 +51,48 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          # Without this the action installs its default Wrangler 3.x, which
-          # does not read wrangler.jsonc and fails with "Missing entry-point".
-          wranglerVersion: '4.167.0'
+          wranglerVersion: ${{ env.WRANGLER_VERSION }}
           command: deploy
+
+      # Uploads a version without deploying it: play.textx.org keeps serving main.
+      - name: Upload preview version
+        id: preview
+        if: env.PREVIEW == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.json
+          ALIAS: pr-${{ github.event.pull_request.number }}
+        run: |
+          npx --yes "wrangler@${WRANGLER_VERSION}" versions upload --preview-alias "$ALIAS" \
+            --message "PR #${{ github.event.pull_request.number }} @ ${{ github.event.pull_request.head.sha }}"
+          url=$(jq -r 'select(.type == "version-upload") | .preview_alias_url // empty' "$WRANGLER_OUTPUT_FILE_PATH" | tail -n1)
+          if [ -z "$url" ]; then
+            echo "::error::Wrangler returned no preview URL. Enable Preview URLs for the textx-playground Worker (Settings > Domains & Routes) and make sure workers.dev is on."
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Preview: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      # One comment per PR, updated on every push.
+      - name: Comment preview link
+        if: env.PREVIEW == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ steps.preview.outputs.url }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          marker='<!-- cloudflare-preview -->'
+          body="$marker
+          **Preview:** $URL
+
+          Built from ${SHA:0:7}. Updated on every push to this PR; play.textx.org is not affected."
+          id=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | contains(\"$marker\"))) | .id" | head -n1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh pr comment "$PR" --repo "$REPO" --body "$body"
+          fi
