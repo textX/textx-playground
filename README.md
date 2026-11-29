@@ -33,6 +33,11 @@ Opening a share link or `?example=` does not overwrite your saved work. Saving s
 
 Picking another example (or Start from scratch) asks for confirmation only when the editors hold your own changes, so untouched examples can be browsed freely (`src/utils/pristineContent.ts`). Editing something and changing it back counts as untouched. Restored work keeps track of whether it had been edited, so an example you only looked at does not ask after a reload either. If you arrive through a share link or `?example=` while edited work from an earlier visit is saved, browsing examples leaves that work alone until you edit something.
 
+The book icon in the header (**Cheatsheet**) opens a grammar cheatsheet next to the editors: an annotated
+example rule, then the grammar syntax in short sections, each linking to its part of the
+[grammar docs](https://textx.org/docs/grammar/), with a search box. Its content lives in
+`src/utils/cheatsheet.ts`. The playground remembers whether the panel was open.
+
 Basic syntax highlighting is implemented. Grammar and model keywords and comments are highlighted.
 
 Code suggestions appear while typing, or explicitly with **Ctrl+Space**. The grammar

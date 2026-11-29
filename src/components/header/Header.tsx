@@ -4,20 +4,44 @@ import ThemeToggler from './ThemeToggler';
 import ShareEditorsContent from '../editor/ShareEditorsContent';
 import { siteHomeUrl } from '../../utils/siteUrl';
 import { outlinedButtonClassNames } from '../../utils/styles';
+import cn from '../../utils/cn';
+import { BookOpenIcon } from '@heroicons/react/24/outline';
+import { CHEATSHEET_PANEL_ID } from '../cheatsheet/CheatsheetPanel';
+
+type Props = {
+    cheatsheetOpen: boolean;
+    onToggleCheatsheet: () => void;
+};
 
 // Sized like the textx.org header: 64px bar + 1px border, 14px medium nav text, outlined GitHub button.
-export default function Header() {
+export default function Header({ cheatsheetOpen, onToggleCheatsheet }: Props) {
     const home = siteHomeUrl();
 
     return (
-        <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 h-[65px] shrink-0 flex flex-row items-center justify-between gap-6 px-4 sm:px-6">
+        <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 h-[65px] shrink-0 flex flex-row items-center justify-between gap-3 sm:gap-6 px-3 sm:px-6">
             <a href={home} className="flex shrink-0 items-center" title="textX home">
                 <Logo />
                 <span className="ml-3 hidden sm:inline text-base font-medium text-gray-500 dark:text-gray-400">Playground</span>
             </a>
-            <nav className="flex flex-row items-center gap-3 sm:gap-6 text-sm font-medium">
+            <nav className="flex flex-row items-center gap-1.5 sm:gap-6 text-sm font-medium">
                 <ExampleSelection />
                 <ShareEditorsContent />
+                <button
+                    type="button"
+                    onClick={onToggleCheatsheet}
+                    aria-expanded={cheatsheetOpen}
+                    aria-controls={CHEATSHEET_PANEL_ID}
+                    title="Grammar cheatsheet"
+                    className={cn(
+                        'inline-flex items-center gap-1.5 transition-colors',
+                        cheatsheetOpen
+                            ? 'text-gray-900 dark:text-white'
+                            : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white',
+                    )}
+                >
+                    <BookOpenIcon className="w-5 h-5" aria-hidden="true" />
+                    <span className="hidden lg:inline">Cheatsheet</span>
+                </button>
                 <a href={`${home}docs/`} className="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
                     Docs
                 </a>

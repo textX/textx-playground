@@ -145,7 +145,7 @@ function Playground() {
 
     return (
         // Side by side from md up, stacked on narrow screens.
-        <div className="flex flex-col md:flex-row flex-1 min-h-0 w-full">
+        <div className="flex flex-col md:flex-row flex-1 min-h-0 min-w-0">
             <div className={editorContainerClassNames}>
                 <div className={editorTitleClassNames}>
                     <span>Language Grammar</span>
