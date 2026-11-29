@@ -39,7 +39,7 @@ export default function ExampleSelection() {
             <ConfirmationDialog
                 open={!!choseExample}
                 title={choseExample?.name ? `Load ${choseExample.name} Example` : ''}
-                message="You will loose all the changes you made. Are you sure you want to load the example?"
+                message="You will lose all the changes you made. Are you sure you want to load the example?"
                 onCancel={() => setChoseExample(undefined)}
                 onConfirm={loadExample}
             />

@@ -7,6 +7,8 @@
 
 @layer base {
   #root {
-    @apply h-screen;
+    /* dvh keeps the status bars above the mobile browser toolbar; vh is the fallback. */
+    height: 100vh;
+    height: 100dvh;
   }
 }

@@ -24,7 +24,7 @@ export default function Modal({ open, onClose, children, className }: Props) {
                     leaveFrom="opacity-100"
                     leaveTo="opacity-0"
                 >
-                    <div className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+                    <div className="fixed inset-0 bg-gray-500/75 dark:bg-black/70 transition-opacity" />
                 </Transition.Child>
 
                 <div className="fixed inset-0 z-10 w-screen overflow-y-auto">
@@ -38,7 +38,7 @@ export default function Modal({ open, onClose, children, className }: Props) {
                             leaveFrom="opacity-100 translate-y-0 sm:scale-100"
                             leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
                         >
-                            <Dialog.Panel className={cn("relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all sm:my-8 sm:max-w-screen-xl", className)}>
+                            <Dialog.Panel className={cn("relative transform overflow-hidden rounded-lg bg-white dark:bg-gray-900 dark:ring-1 dark:ring-gray-700 text-left shadow-xl transition-all sm:my-8 sm:max-w-screen-xl", className)}>
                                 {children}
                             </Dialog.Panel>
                         </Transition.Child>
