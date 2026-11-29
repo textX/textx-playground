@@ -13,7 +13,7 @@ export default function Header() {
         <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 h-[65px] shrink-0 flex flex-row items-center justify-between gap-6 px-4 sm:px-6">
             <a href={home} className="flex shrink-0 items-center" title="textX home">
                 <Logo />
-                <span className="ml-3 hidden sm:inline text-sm font-medium text-gray-500 dark:text-gray-400">Playground</span>
+                <span className="ml-3 hidden sm:inline text-lg font-medium text-gray-500 dark:text-gray-400">Playground</span>
             </a>
             <nav className="flex flex-row items-center gap-3 sm:gap-6 text-sm font-medium">
                 <ExampleSelection />
